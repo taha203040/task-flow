@@ -14,11 +14,13 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as InboxRouteImport } from './routes/inbox'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as MyTasksRouteImport } from './routes/my-tasks'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ProjectsRouteImport } from './routes/projects'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as SignupRouteImport } from './routes/signup'
 import { Route as TeamsRouteImport } from './routes/teams'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ProjectsProjectIdRouteImport } from './routes/projects_.$projectId'
 import { Route as TeamsTeamIdRouteImport } from './routes/teams_.$teamId'
 
@@ -47,6 +49,11 @@ const MyTasksRoute = MyTasksRouteImport.update({
   path: '/my-tasks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -72,6 +79,11 @@ const TeamsRoute = TeamsRouteImport.update({
   path: '/teams',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ProjectsProjectIdRoute = ProjectsProjectIdRouteImport.update({
   id: '/projects_/$projectId',
   path: '/projects/$projectId',
@@ -89,11 +101,13 @@ export interface FileRoutesByFullPath {
   '/inbox': typeof InboxRoute
   '/login': typeof LoginRoute
   '/my-tasks': typeof MyTasksRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/teams': typeof TeamsRoute
+  '/terms': typeof TermsRoute
   '/projects/$projectId': typeof ProjectsProjectIdRoute
   '/teams/$teamId': typeof TeamsTeamIdRoute
 }
@@ -103,11 +117,13 @@ export interface FileRoutesByTo {
   '/inbox': typeof InboxRoute
   '/login': typeof LoginRoute
   '/my-tasks': typeof MyTasksRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/teams': typeof TeamsRoute
+  '/terms': typeof TermsRoute
   '/projects/$projectId': typeof ProjectsProjectIdRoute
   '/teams/$teamId': typeof TeamsTeamIdRoute
 }
@@ -118,11 +134,13 @@ export interface FileRoutesById {
   '/inbox': typeof InboxRoute
   '/login': typeof LoginRoute
   '/my-tasks': typeof MyTasksRoute
+  '/privacy': typeof PrivacyRoute
   '/profile': typeof ProfileRoute
   '/projects': typeof ProjectsRoute
   '/settings': typeof SettingsRoute
   '/signup': typeof SignupRoute
   '/teams': typeof TeamsRoute
+  '/terms': typeof TermsRoute
   '/projects_/$projectId': typeof ProjectsProjectIdRoute
   '/teams_/$teamId': typeof TeamsTeamIdRoute
 }
@@ -134,11 +152,13 @@ export interface FileRouteTypes {
     | '/inbox'
     | '/login'
     | '/my-tasks'
+    | '/privacy'
     | '/profile'
     | '/projects'
     | '/settings'
     | '/signup'
     | '/teams'
+    | '/terms'
     | '/projects/$projectId'
     | '/teams/$teamId'
   fileRoutesByTo: FileRoutesByTo
@@ -148,11 +168,13 @@ export interface FileRouteTypes {
     | '/inbox'
     | '/login'
     | '/my-tasks'
+    | '/privacy'
     | '/profile'
     | '/projects'
     | '/settings'
     | '/signup'
     | '/teams'
+    | '/terms'
     | '/projects/$projectId'
     | '/teams/$teamId'
   id:
@@ -162,11 +184,13 @@ export interface FileRouteTypes {
     | '/inbox'
     | '/login'
     | '/my-tasks'
+    | '/privacy'
     | '/profile'
     | '/projects'
     | '/settings'
     | '/signup'
     | '/teams'
+    | '/terms'
     | '/projects_/$projectId'
     | '/teams_/$teamId'
   fileRoutesById: FileRoutesById
@@ -177,11 +201,13 @@ export interface RootRouteChildren {
   InboxRoute: typeof InboxRoute
   LoginRoute: typeof LoginRoute
   MyTasksRoute: typeof MyTasksRoute
+  PrivacyRoute: typeof PrivacyRoute
   ProfileRoute: typeof ProfileRoute
   ProjectsRoute: typeof ProjectsRoute
   SettingsRoute: typeof SettingsRoute
   SignupRoute: typeof SignupRoute
   TeamsRoute: typeof TeamsRoute
+  TermsRoute: typeof TermsRoute
   ProjectsProjectIdRoute: typeof ProjectsProjectIdRoute
   TeamsTeamIdRoute: typeof TeamsTeamIdRoute
 }
@@ -223,6 +249,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyTasksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -258,6 +291,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TeamsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/projects_/$projectId': {
       id: '/projects_/$projectId'
       path: '/projects/$projectId'
@@ -281,11 +321,13 @@ const rootRouteChildren: RootRouteChildren = {
   InboxRoute: InboxRoute,
   LoginRoute: LoginRoute,
   MyTasksRoute: MyTasksRoute,
+  PrivacyRoute: PrivacyRoute,
   ProfileRoute: ProfileRoute,
   ProjectsRoute: ProjectsRoute,
   SettingsRoute: SettingsRoute,
   SignupRoute: SignupRoute,
   TeamsRoute: TeamsRoute,
+  TermsRoute: TermsRoute,
   ProjectsProjectIdRoute: ProjectsProjectIdRoute,
   TeamsTeamIdRoute: TeamsTeamIdRoute,
 }

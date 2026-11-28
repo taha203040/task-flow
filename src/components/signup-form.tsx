@@ -23,6 +23,7 @@ import { useMutation } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Mail, Lock, User, Eye, EyeOff, ArrowRight } from "lucide-react";
 import { inputClass } from "./login-form";
+import { Badge } from "./ui/badge";
 
 function AppleIcon() {
   return (
@@ -79,14 +80,24 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
           >
             <FieldGroup>
               <Field>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-2 gap-2">
+                  <Button  variant="outline" type="button" className="h-11 rounded-xl"
+                  >
+                    <GoogleIcon />
+                    Google
+                    <Badge className="ml-auto rounded-full px-2 py-0.5 text-[10px] font-medium">
+                      Soon
+                    </Badge>
+                  </Button>
+                </div>
+                {/*<div className="grid grid-cols-2 gap-3">
                   <Button variant="outline" type="button" className="h-11 rounded-xl">
                     <AppleIcon /> Apple
                   </Button>
                   <Button variant="outline" type="button" className="h-11 rounded-xl">
                     <GoogleIcon /> Google
                   </Button>
-                </div>
+                </div>*/}
               </Field>
               <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
                 Or continue with

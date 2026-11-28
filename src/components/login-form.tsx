@@ -7,6 +7,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+
+import { Badge } from "./ui/badge";
+
 import {
   Field,
   FieldDescription,
@@ -79,14 +82,22 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
           >
             <FieldGroup>
               <Field>
-                <div className="grid grid-cols-2 gap-3">
-                  <Button variant="outline" type="button" className="h-11 rounded-xl">
-                    <AppleIcon /> Apple
-                  </Button>
-                  <Button variant="outline" type="button" className="h-11 rounded-xl">
-                    <GoogleIcon /> Google
+                <div className="grid grid-cols-2 gap-2">
+                  <Button  variant="outline" type="button" className="h-11 rounded-xl"
+                  >
+                    <GoogleIcon />
+                    Google
+                    <Badge className="ml-auto rounded-full px-2 py-0.5 text-[10px] font-medium">
+                      Soon
+                    </Badge>
                   </Button>
                 </div>
+                {/*<div className="grid grid-cols-2 gap-3">
+                  <Button variant="outline" type="button" className="h-11 rounded-xl">
+                    <GoogleIcon /> Google
+                    <Badge>Soon</Badge>
+                  </Button>
+                </div>*/}
               </Field>
               <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
                 Or continue with
@@ -149,8 +160,8 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
         </CardContent>
       </Card>
       <FieldDescription className="px-6 text-center">
-        By clicking continue, you agree to our <a href="#" className="underline underline-offset-4">Terms of Service</a> and{" "}
-        <a href="#" className="underline underline-offset-4">Privacy Policy</a>.
+        By clicking continue, you agree to our <a href="/terms" className="underline underline-offset-4">Terms of Service</a> and{" "}
+        <a href="/privacy" className="underline underline-offset-4">Privacy Policy</a>.
       </FieldDescription>
     </div>
   );
