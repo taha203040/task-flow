@@ -102,7 +102,7 @@ const features = [
   { icon: Users, title: "Team Collaboration", text: "Invite teammates with Owner, Admin or Member roles." },
   { icon: FolderKanban, title: "Project Organization", text: "Group work into projects under each team and track progress." },
   { icon: UserCheck, title: "Task Assignments", text: "Assign work to project or team members so everyone knows what's next." },
-  { icon: MessagesSquare, title: "Real-time Communication", text: "Stay in sync with an inbox of activity updates and invitations." },
+  { icon: MessagesSquare, title: "Real-time Communication", text: "Stay in sync with an inbox of activity updates and invitations.(Live chat — coming soon!)" },
   { icon: LayoutGrid, title: "Workspace Management", text: "One workspace for dashboards, boards, lists and settings." },
 ];
 
