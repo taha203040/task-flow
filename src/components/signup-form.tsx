@@ -66,7 +66,7 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
   });
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="rounded-2xl border-border/60 shadow-xl shadow-indigo-500/10 backdrop-blur-sm">
+      <Card className="rounded-3xl border-border shadow-sm">
         <CardHeader className="text-center">
           <CardTitle className="text-xl">Welcome to Tasky</CardTitle>
           <CardDescription>Create your account to get started</CardDescription>
@@ -155,13 +155,13 @@ export function SignupForm({ className, ...props }: React.ComponentProps<"div">)
                 <Button
                   type="submit"
                   disabled={registerUser.isPending}
-                  className="h-11 rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/25 transition-all hover:bg-indigo-500 hover:shadow-indigo-500/30"
+                  className="h-11 rounded-xl bg-[#0f766e] text-white transition-all hover:bg-[#115e59]"
                 >
                   {registerUser.isPending ? <Spinner /> : <>Sign up <ArrowRight className="size-4" /></>}
                 </Button>
                 <FieldDescription className="text-center">
                   Already have an account?{" "}
-                  <Link to="/login" className="font-medium text-indigo-600 hover:underline dark:text-indigo-400">Sign in</Link>
+                  <Link to="/login" className="font-medium text-[#0f766e] hover:underline hover:text-[#115e59]">Sign in</Link>
                 </FieldDescription>
               </Field>
             </FieldGroup>

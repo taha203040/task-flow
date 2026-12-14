@@ -25,7 +25,7 @@ function LoginPage() {
 
       <div className="flex w-full max-w-sm flex-col gap-6 z-10">
         <Link to="/" className="flex items-center gap-2 self-center font-semibold text-lg tracking-tight">
-          <div className="bg-indigo-600 text-white flex size-8 items-center justify-center rounded-lg shadow-sm">
+          <div className="bg-[#0f766e] text-white flex size-8 items-center justify-center rounded-lg">
             <CheckSquare className="size-4.5" />
           </div>
           Tasky

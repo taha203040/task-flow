@@ -27,7 +27,7 @@ import { toast } from "sonner";
 import { Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
 
 export const inputClass =
-  "h-11 rounded-xl border-border/60 bg-muted/40 pl-9 transition-colors placeholder:text-muted-foreground/70 hover:bg-muted/60 focus-visible:bg-background focus-visible:ring-2 focus-visible:ring-indigo-500/40 focus-visible:border-indigo-500";
+  "h-11 rounded-xl border-border bg-muted/40 pl-9 transition-colors placeholder:text-muted-foreground/70 hover:bg-muted/60 focus-visible:bg-background focus-visible:ring-2 focus-visible:ring-[#0f766e]/40 focus-visible:border-[#0f766e]";
 
 function AppleIcon() {
   return (
@@ -66,7 +66,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="rounded-2xl border-border/60 shadow-xl shadow-indigo-500/10 backdrop-blur-sm">
+      <Card className="rounded-3xl border-border shadow-sm">
         <CardHeader className="text-center">
           <CardTitle className="text-xl">Welcome back</CardTitle>
           <CardDescription>
@@ -119,7 +119,7 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
               <Field>
                 <div className="flex items-center">
                   <FieldLabel htmlFor="password">Password</FieldLabel>
-                  <a href="#" className="ml-auto text-sm text-indigo-600 underline-offset-4 hover:underline dark:text-indigo-400">
+                  <a href="#" className="ml-auto text-sm text-[#0f766e] underline-offset-4 hover:underline hover:text-[#115e59]">
                     Forgot your password?
                   </a>
                 </div>
@@ -146,13 +146,13 @@ export function LoginForm({ className, ...props }: React.ComponentProps<"div">) 
                 <Button
                   type="submit"
                   disabled={loginMutation.isPending}
-                  className="h-11 rounded-xl bg-indigo-600 text-white shadow-lg shadow-indigo-600/25 transition-all hover:bg-indigo-500 hover:shadow-indigo-500/30"
+                  className="h-11 rounded-xl bg-[#0f766e] text-white transition-all hover:bg-[#115e59]"
                 >
                   {loginMutation.isPending ? <Spinner /> : <>Sign in <ArrowRight className="size-4" /></>}
                 </Button>
                 <FieldDescription className="text-center">
                   Don&apos;t have an account?{" "}
-                  <Link to="/signup" className="font-medium text-indigo-600 hover:underline dark:text-indigo-400">Sign up</Link>
+                  <Link to="/signup" className="font-medium text-[#0f766e] hover:underline hover:text-[#115e59]">Sign up</Link>
                 </FieldDescription>
               </Field>
             </FieldGroup>

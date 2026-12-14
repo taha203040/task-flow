@@ -17,7 +17,11 @@
  * 1. Add the variable to :root (light value) and .dark (dark value)
  * 2. Register it in @theme inline as --color-<name>: var(--<name>)
  */
-
+@media screen {
+  html {
+    scroll-behavior: smooth;
+  }
+}
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -78,7 +82,7 @@
   --muted: oklch(0.968 0.007 247.896);
   --muted-foreground: oklch(0.554 0.046 257.417);
   --accent: oklch(0.968 0.007 247.896);
-  --teal: #14B8A6;
+  --teal: #14b8a6;
   --navy: #172554;
   --accent-foreground: oklch(0.208 0.042 265.755);
   --destructive: oklch(0.577 0.245 27.325);
@@ -148,7 +152,7 @@
 }
 
 .landing {
-  --primary: #4F46E5;
-  --primary-foreground: #FFFFFF;
-  --ring: #4F46E5;
+  --primary: #4f46e5;
+  --primary-foreground: #ffffff;
+  --ring: #4f46e5;
 }

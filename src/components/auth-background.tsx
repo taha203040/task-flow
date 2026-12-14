@@ -7,19 +7,19 @@ export function AuthBackground() {
       className="pointer-events-none fixed inset-0 -z-10 overflow-hidden select-none"
     >
       {/* Subtle ambient gradients */}
-      <div className="absolute -top-40 -left-40 size-96 rounded-full bg-indigo-500/10 blur-3xl" />
+      <div className="absolute -top-40 -left-40 size-96 rounded-full bg-[#0f766e]/10 blur-3xl" />
       <div className="absolute -bottom-40 -right-40 size-96 rounded-full bg-teal-500/10 blur-3xl" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-[600px] rounded-full bg-indigo-500/5 blur-3xl" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-[600px] rounded-full bg-[#0f766e]/5 blur-3xl" />
 
       {/* Subtle dot pattern */}
       <div
-        className="absolute inset-0 opacity-[0.25] [radial-gradient(#6366f1_1px,transparent_1px)] [background-size:24px_24px]"
+        className="absolute inset-0 opacity-[0.25] [radial-gradient(#0f766e_1px,transparent_1px)] [background-size:24px_24px]"
       />
 
       {/* Floating Badge 1: Top-Left (Pen) */}
       <div className="absolute top-12 left-8 md:top-24 md:left-24 animate-[bounce_8s_infinite_ease-in-out]">
-        <div className="flex size-14 items-center justify-center rounded-full border border-indigo-200/50 bg-white/70 shadow-lg shadow-indigo-500/5 backdrop-blur-md dark:border-indigo-900/50 dark:bg-slate-900/70">
-          <PenTool className="size-6 text-indigo-600 dark:text-indigo-400 rotate-12" />
+        <div className="flex size-14 items-center justify-center rounded-full border border-[#0f766e]/20 bg-white/70 shadow-sm backdrop-blur-md dark:border-teal-900/50 dark:bg-slate-900/70">
+          <PenTool className="size-6 text-[#0f766e] rotate-12" />
         </div>
       </div>
 
@@ -39,8 +39,8 @@ export function AuthBackground() {
 
       {/* Floating Badge 4: Bottom-Right (Pencil / Edit) */}
       <div className="absolute bottom-20 right-10 md:bottom-32 md:right-32 animate-[bounce_8.5s_infinite_ease-in-out_0.5s]">
-        <div className="flex size-14 items-center justify-center rounded-full border border-indigo-200/50 bg-white/70 shadow-lg shadow-indigo-500/5 backdrop-blur-md dark:border-indigo-900/50 dark:bg-slate-900/70">
-          <FileEdit className="size-6 text-indigo-500 dark:text-indigo-400 -rotate-6" />
+        <div className="flex size-14 items-center justify-center rounded-full border border-[#0f766e]/20 bg-white/70 shadow-sm backdrop-blur-md dark:border-teal-900/50 dark:bg-slate-900/70">
+          <FileEdit className="size-6 text-[#0f766e] -rotate-6" />
         </div>
       </div>
 
