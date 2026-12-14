@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckSquare, ArrowLeft } from "lucide-react";
 import { LoginForm } from "@/components/login-form";
 import { workspaceHead } from "@/lib/workspace-head";
-import { AuthBackground } from "@/components/auth-background";
 
 export const Route = createFileRoute("/login")({
   head: () => workspaceHead("Login", "Sign in to your Tasky workspace."),
@@ -11,23 +10,23 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   return (
-    <div className="relative min-h-svh flex flex-col items-center justify-center p-6 md:p-10">
-      {/* Background with floating round pens, papers, and clipboards */}
-      <AuthBackground />
-
-      {/* Back to landing */}
+    <div className="relative flex min-h-svh flex-col items-center justify-center bg-[#0f766e]/5 px-4 py-12">
       <Link
         to="/"
-        className="absolute top-6 left-6 inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
+        className="absolute left-6 top-6 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
       >
-        <ArrowLeft className="size-4" /> Back to home
+        <ArrowLeft className="size-4" aria-hidden="true" /> Back to home
       </Link>
 
-      <div className="flex w-full max-w-sm flex-col gap-6 z-10">
-        <Link to="/" className="flex items-center gap-2 self-center font-semibold text-lg tracking-tight">
-          <div className="bg-[#0f766e] text-white flex size-8 items-center justify-center rounded-lg">
-            <CheckSquare className="size-4.5" />
-          </div>
+      <div className="flex w-full max-w-md flex-col gap-6">
+        <Link
+          to="/"
+          aria-label="Tasky home"
+          className="flex items-center justify-center gap-2 text-lg font-semibold tracking-tight"
+        >
+          <span className="flex size-8 items-center justify-center rounded-lg bg-[#0f766e] text-white">
+            <CheckSquare className="size-4.5" aria-hidden="true" />
+          </span>
           Tasky
         </Link>
         <LoginForm />
