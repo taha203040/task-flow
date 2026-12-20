@@ -1,15 +1,80 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ChevronLeft, Plus } from "lucide-react";
 import type { DialogKind, Person, Project, ProjectStatus, Task } from "../fy-types";
 import { STATUSES, dueLabel, dueText, tagCls } from "../fy-utils";
 import { Card, Empty, Highlight, Magnetic, Meter, Seg, Stack, StatusPill, ViewHead } from "../fy-ui";
+import { ConfirmDelete } from "./confirm-delete";
 
 type ProjectFilter = "all" | ProjectStatus;
 
-export function ProjectsView({ q, projects, tasks, people, today, onDialog }: { q: string; projects: Project[]; tasks: Task[]; people: Person[]; today: Date; onDialog: (k: DialogKind) => void }) {
+const STATUS_OPTIONS: { id: ProjectStatus; label: string }[] = [
+  { id: "pending", label: "Pending" },
+  { id: "running", label: "Active" },
+  { id: "ended", label: "Completed" },
+];
+
+export function ProjectsView({
+  q,
+  projects: source,
+  tasks,
+  people,
+  today,
+  onDialog,
+  onStatusChange,
+  onDelete,
+}: {
+  q: string;
+  projects: Project[];
+  tasks: Task[];
+  people: Person[];
+  today: Date;
+  onDialog: (k: DialogKind) => void;
+  /** Persist a status change. Reject to roll the change back. */
+  onStatusChange?: (id: string, status: ProjectStatus) => void | Promise<void>;
+  /** Delete a project. Reject to bring it back. */
+  onDelete?: (id: string) => void | Promise<void>;
+}) {
   const [filter, setFilter] = useState<ProjectFilter>("all");
   const [openId, setOpenId] = useState<string | null>(null);
+  const [override, setOverride] = useState<Record<string, ProjectStatus>>({});
+  const [gone, setGone] = useState<Set<string>>(() => new Set());
+  const [busy, setBusy] = useState<string | null>(null);
+  /* Whatever the parent sends next is the truth again. */
+  useEffect(() => {
+    setOverride({});
+    setGone(new Set());
+  }, [source]);
+  const projects = useMemo(() => source.filter((p) => !gone.has(p.id)).map((p) => (override[p.id] ? { ...p, status: override[p.id] } : p)), [source, override, gone]);
   const open = projects.find((p) => p.id === openId) ?? null;
+  const changeStatus = (p: Project, status: ProjectStatus) => {
+    if (!onStatusChange || busy || status === p.status) return;
+    setBusy(p.id);
+    setOverride((o) => ({ ...o, [p.id]: status }));
+    void Promise.resolve(onStatusChange(p.id, status))
+      .catch(() =>
+        setOverride((o) => {
+          const next = { ...o };
+          delete next[p.id];
+          return next;
+        }),
+      )
+      .finally(() => setBusy(null));
+  };
+  const remove = (p: Project) => {
+    if (!onDelete || busy) return;
+    setBusy(p.id);
+    setGone((g) => new Set(g).add(p.id));
+    setOpenId(null);
+    void Promise.resolve(onDelete(p.id))
+      .catch(() =>
+        setGone((g) => {
+          const next = new Set(g);
+          next.delete(p.id);
+          return next;
+        }),
+      )
+      .finally(() => setBusy(null));
+  };
   const count = (id: string) => {
     const l = tasks.filter((t) => t.project === id);
     const done = l.filter((t) => t.status === "done").length;
@@ -28,11 +93,13 @@ export function ProjectsView({ q, projects, tasks, people, today, onDialog }: { 
             <ChevronLeft className="h-5 w-5" />
             All projects
           </Magnetic>
+          {onDelete ? <ConfirmDelete label="Delete project" question={`Delete ${open.name}?`} hint="Its tasks may be removed too." busy={busy === open.id} onConfirm={() => remove(open)} /> : null}
         </ViewHead>
         <div className="grid gap-3 sm:gap-4">
           <Card label="Project summary">
             <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
               <StatusPill s={open.status} />
+              {onStatusChange ? <Seg<ProjectStatus> id="proj-status" label="Project status" value={open.status} onChange={(s) => changeStatus(open, s)} options={STATUS_OPTIONS} /> : null}
               <span className="text-[14px] text-muted-foreground">{dueText(open.due, today)}</span>
               {open.teamName ? <span className="text-[14px] text-muted-foreground">Team: {open.teamName}</span> : null}
               <span className="ml-auto">

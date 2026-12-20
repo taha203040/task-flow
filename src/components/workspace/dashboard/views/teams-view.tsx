@@ -3,6 +3,7 @@ import { ChevronLeft, LoaderCircle, Plus, UserMinus, UserPlus } from "lucide-rea
 import type { DialogKind, Person, Project, Task, TeamInput } from "../fy-types";
 import { TINTS, dueText } from "../fy-utils";
 import { Avatar, Card, CardTitle, Empty, Highlight, Magnetic, Meter, Stack, StatusPill, ViewHead } from "../fy-ui";
+import { ConfirmDelete } from "./confirm-delete";
 
 export function TeamsView({
   q,
@@ -16,6 +17,7 @@ export function TeamsView({
   onDialog,
   onInvite,
   onMemberRemove,
+  onTeamDelete,
 }: {
   q: string;
   teams: TeamInput[];
@@ -28,16 +30,37 @@ export function TeamsView({
   onDialog: (k: DialogKind) => void;
   onInvite: (teamId: string) => void;
   onMemberRemove?: (teamId: string, memberId: string) => void | Promise<void>;
+  /** Delete a team (only offered to its owner). Reject to bring it back. */
+  onTeamDelete?: (teamId: string) => void | Promise<void>;
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
   const [hidden, setHidden] = useState<Set<string>>(() => new Set());
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null);
   const [pendingRemove, setPendingRemove] = useState<string | null>(null);
+  const [goneTeams, setGoneTeams] = useState<Set<string>>(() => new Set());
+  const [deleting, setDeleting] = useState<string | null>(null);
   useEffect(() => {
     setHidden(new Set());
+    setGoneTeams(new Set());
   }, [teams]);
-  const open = teams.find((t) => t.id === openId) ?? null;
-  const list = teams.filter((t) => !q || t.name.toLowerCase().includes(q) || t.members.some((m) => m.name.toLowerCase().includes(q)));
+  const visibleTeams = teams.filter((t) => !goneTeams.has(t.id));
+  const open = visibleTeams.find((t) => t.id === openId) ?? null;
+  const deleteTeam = (id: string) => {
+    if (!onTeamDelete || deleting) return;
+    setDeleting(id);
+    setGoneTeams((g) => new Set(g).add(id));
+    setOpenId(null);
+    void Promise.resolve(onTeamDelete(id))
+      .catch(() =>
+        setGoneTeams((g) => {
+          const next = new Set(g);
+          next.delete(id);
+          return next;
+        }),
+      )
+      .finally(() => setDeleting(null));
+  };
+  const list = visibleTeams.filter((t) => !q || t.name.toLowerCase().includes(q) || t.members.some((m) => m.name.toLowerCase().includes(q)));
   const tint = (id: string) => people.find((p) => p.id === id)?.tint ?? TINTS[0];
   const newTeam = canCreate ? (
     <Magnetic className="fy-primary" onClick={() => onDialog("team")}>
@@ -77,6 +100,9 @@ export function TeamsView({
               <UserPlus className="h-5 w-5" />
               Invite member
             </Magnetic>
+          ) : null}
+          {onTeamDelete && open.myRole === "Owner" ? (
+            <ConfirmDelete label="Delete team" question={`Delete ${open.name}?`} hint="Its projects and tasks may be removed too." busy={deleting === open.id} onConfirm={() => deleteTeam(open.id)} />
           ) : null}
         </ViewHead>
         <div className="grid gap-3 sm:gap-4 xl:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
