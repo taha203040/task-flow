@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CheckSquare, ArrowLeft } from "lucide-react";
 import { LoginForm } from "@/components/login-form";
+import GuestRoute from "@/components/GuestRoute";
 import { workspaceHead } from "@/lib/workspace-head";
 
 export const Route = createFileRoute("/login")({
@@ -10,6 +11,7 @@ export const Route = createFileRoute("/login")({
 
 function LoginPage() {
   return (
+    <GuestRoute>
     <div className="relative flex min-h-svh flex-col items-center justify-center bg-[#0f766e]/5 px-4 py-12">
       <Link
         to="/"
@@ -32,5 +34,6 @@ function LoginPage() {
         <LoginForm />
       </div>
     </div>
+    </GuestRoute>
   );
 }

@@ -1,0 +1,275 @@
+{
+  "name": "dashboard-split",
+  "id": "dashboard-split",
+  "description": "Pure refactor: split src/components/workspace/project-dashboard.tsx (current ~3,400 lines, including the Projects/Teams views added earlier) into small modules under src/components/workspace/dashboard/ with byte-for-byte equivalent behaviour, unchanged public API and board.tsx untouched.",
+  "captainSessionId": "session-8b98fdad-457c-410e-b81b-f4dd8dafeb42",
+  "createdAt": 1797759364929,
+  "phase": "running",
+  "members": [
+    {
+      "id": "",
+      "name": "dashboard-view-author",
+      "role": "Phase 1 agent A — views/dashboard-view.tsx",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "reasoningEffort": "low",
+      "executionPrompt": "You own ONLY src/components/workspace/dashboard/views/dashboard-view.tsx. Move DashboardView, BarsCard and their private helpers out of src/components/workspace/project-dashboard.tsx VERBATIM. Read the whole source file, CONTRACT.md and the leaf modules first. Do not rewrite, rename, restyle or improve anything. You may edit ONLY your own files. Never edit fy-*.ts(x), another agent's file, project-dashboard.tsx or board.tsx. If you need something missing from a shared module, stop and report it instead of adding it. Hooks stay inside the components that use them; do not change hook order or dependency arrays. Named exports only. Export only what the root needs. No circular imports (dependency direction: fy-types/fy-utils/fy-styles -> fy-ui -> views and shell -> root). Return: the full file contents, plus the list of shared symbols you imported, plus the output of npx tsc --noEmit for your files.",
+      "joinedAt": 1797760223099,
+      "status": "idle",
+      "spawnError": "Error: agent-teams: provider \"spawn\" does not support continuable members\n    at spawnMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/members.js:873:15)\n    at file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:538:23\n    at async withTeamLock (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/state.js:45:16)\n    at async Object.dispatchMember [as dispatch] (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:524:20)\n    at async file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:359:23\n    at async serializeMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:200:20)\n    at async Object.kickMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:226:13)\n    at async Object.kickTeam (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:220:17)\n    at async approveStagedTeam (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:706:13)\n    at async execute (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:1161:30)"
+    },
+    {
+      "id": "",
+      "name": "tasks-view-author",
+      "role": "Phase 1 agent B — views/tasks-view.tsx",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "reasoningEffort": "low",
+      "executionPrompt": "You own ONLY src/components/workspace/dashboard/views/tasks-view.tsx. Move TasksView, TaskCard, TaskBody, DragState and the drag-and-drop logic out of src/components/workspace/project-dashboard.tsx VERBATIM. Read the whole source file, CONTRACT.md and the leaf modules first. Do not rewrite, rename, restyle or improve anything. You may edit ONLY your own files. Never edit fy-*.ts(x), another agent's file, project-dashboard.tsx or board.tsx. If you need something missing from a shared module, stop and report it instead of adding it. Hooks stay inside the components that use them; do not change hook order or dependency arrays. Named exports only. Export only what the root needs. No circular imports (dependency direction: fy-types/fy-utils/fy-styles -> fy-ui -> views and shell -> root). Return: the full file contents, plus the list of shared symbols you imported, plus the output of npx tsc --noEmit for your files.",
+      "joinedAt": 1797760223146,
+      "status": "idle",
+      "spawnError": "Error: agent-teams: provider \"spawn\" does not support continuable members\n    at spawnMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/members.js:873:15)\n    at file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:538:23\n    at async withTeamLock (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/state.js:45:16)\n    at async Object.dispatchMember [as dispatch] (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:524:20)\n    at async file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:359:23\n    at async serializeMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:200:20)\n    at async Object.kickMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:226:13)\n    at async Object.kickTeam (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:220:17)\n    at async approveStagedTeam (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:706:13)\n    at async execute (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:1161:30)"
+    },
+    {
+      "id": "",
+      "name": "calendar-view-author",
+      "role": "Phase 1 agent C — views/calendar-view.tsx",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "reasoningEffort": "low",
+      "executionPrompt": "You own ONLY src/components/workspace/dashboard/views/calendar-view.tsx. Move CalendarView and its private helpers out of src/components/workspace/project-dashboard.tsx VERBATIM. Read the whole source file, CONTRACT.md and the leaf modules first. Do not rewrite, rename, restyle or improve anything. You may edit ONLY your own files. Never edit fy-*.ts(x), another agent's file, project-dashboard.tsx or board.tsx. If you need something missing from a shared module, stop and report it instead of adding it. Hooks stay inside the components that use them; do not change hook order or dependency arrays. Named exports only. Export only what the root needs. No circular imports (dependency direction: fy-types/fy-utils/fy-styles -> fy-ui -> views and shell -> root). Return: the full file contents, plus the list of shared symbols you imported, plus the output of npx tsc --noEmit for your files.",
+      "joinedAt": 1797760223186,
+      "status": "idle",
+      "spawnError": "Error: agent-teams: provider \"spawn\" does not support continuable members\n    at spawnMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/members.js:873:15)\n    at file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:538:23\n    at async withTeamLock (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/state.js:45:16)\n    at async Object.dispatchMember [as dispatch] (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:524:20)\n    at async file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:359:23\n    at async serializeMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:200:20)\n    at async Object.kickMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:226:13)\n    at async Object.kickTeam (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:220:17)\n    at async approveStagedTeam (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:706:13)\n    at async execute (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:1161:30)"
+    },
+    {
+      "id": "",
+      "name": "projects-teams-view-author",
+      "role": "Phase 1 agent D — views/projects-view.tsx + views/teams-view.tsx",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "reasoningEffort": "low",
+      "executionPrompt": "You own ONLY src/components/workspace/dashboard/views/projects-view.tsx and views/teams-view.tsx. Move BackLink, ProjectCard, ProjectsView, ProjectDetailView into projects-view.tsx and TeamCard, TeamsView, TeamDetailView and their private helpers into teams-view.tsx, out of src/components/workspace/project-dashboard.tsx VERBATIM. Read the whole source file, CONTRACT.md and the leaf modules first. Do not rewrite, rename, restyle or improve anything. You may edit ONLY your own files. Never edit fy-*.ts(x), another agent's file, project-dashboard.tsx or board.tsx. If you need something missing from a shared module, stop and report it instead of adding it. Hooks stay inside the components that use them; do not change hook order or dependency arrays. Named exports only. Export only what the root needs. No circular imports (dependency direction: fy-types/fy-utils/fy-styles -> fy-ui -> views and shell -> root). Return: the full file contents, plus the list of shared symbols you imported, plus the output of npx tsc --noEmit for your files.",
+      "joinedAt": 1797760223220,
+      "status": "idle",
+      "spawnError": "Error: agent-teams: provider \"spawn\" does not support continuable members\n    at spawnMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/members.js:873:15)\n    at file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:538:23\n    at async withTeamLock (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/state.js:45:16)\n    at async Object.dispatchMember [as dispatch] (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:524:20)\n    at async file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:359:23\n    at async serializeMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:200:20)\n    at async Object.kickMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:226:13)\n    at async Object.kickTeam (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:220:17)\n    at async approveStagedTeam (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:706:13)\n    at async execute (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:1161:30)"
+    },
+    {
+      "id": "",
+      "name": "settings-view-author",
+      "role": "Phase 1 agent E — views/settings-view.tsx",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "reasoningEffort": "low",
+      "executionPrompt": "You own ONLY src/components/workspace/dashboard/views/settings-view.tsx. Move SettingsView, Switch, Radios, the accent picker (ACCENTS, SET_TABS, TZS, SWITCHES, EMAIL_RE and helpers) out of src/components/workspace/project-dashboard.tsx VERBATIM. Read the whole source file, CONTRACT.md and the leaf modules first. Do not rewrite, rename, restyle or improve anything. You may edit ONLY your own files. Never edit fy-*.ts(x), another agent's file, project-dashboard.tsx or board.tsx. If you need something missing from a shared module, stop and report it instead of adding it. Hooks stay inside the components that use them; do not change hook order or dependency arrays. Named exports only. Export only what the root needs. No circular imports (dependency direction: fy-types/fy-utils/fy-styles -> fy-ui -> views and shell -> root). Return: the full file contents, plus the list of shared symbols you imported, plus the output of npx tsc --noEmit for your files.",
+      "joinedAt": 1797760223258,
+      "status": "idle",
+      "spawnError": "Error: agent-teams: provider \"spawn\" does not support continuable members\n    at spawnMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/members.js:873:15)\n    at file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:538:23\n    at async withTeamLock (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/state.js:45:16)\n    at async Object.dispatchMember [as dispatch] (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:524:20)\n    at async file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:359:23\n    at async serializeMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:200:20)\n    at async Object.kickMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:226:13)\n    at async Object.kickTeam (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:220:17)\n    at async approveStagedTeam (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:706:13)\n    at async execute (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:1161:30)"
+    },
+    {
+      "id": "",
+      "name": "reviewer-parity",
+      "role": "Phase 2 reviewer R1 — behaviour parity (read-only)",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "reasoningEffort": "low",
+      "executionPrompt": "Read-only reviewer. Do NOT edit any file. Behaviour parity: diff the original component code (still in src/components/workspace/project-dashboard.tsx or the git baseline) against each new view/shell module component by component. Report concrete findings with file and line for any changed JSX, class names, props, hook order, effect deps, or aria attributes. Return a list of findings or 'none'.",
+      "joinedAt": 1797760223323,
+      "status": "idle",
+      "spawnError": "Error: agent-teams: provider \"spawn\" does not support continuable members\n    at spawnMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/members.js:873:15)\n    at file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:538:23\n    at async withTeamLock (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/state.js:45:16)\n    at async Object.dispatchMember [as dispatch] (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:524:20)\n    at async file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:359:23\n    at async serializeMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:200:20)\n    at async Object.kickMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:226:13)\n    at async Object.kickTeam (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:220:17)\n    at async approveStagedTeam (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:706:13)\n    at async execute (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:1161:30)"
+    },
+    {
+      "id": "",
+      "name": "reviewer-structure",
+      "role": "Phase 2 reviewer R2 — imports and structure (read-only)",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "reasoningEffort": "low",
+      "executionPrompt": "Read-only reviewer. Do NOT edit any file. Imports and structure: inspect src/components/workspace/dashboard/** and project-dashboard.tsx for circular imports, duplicated top-level declarations, dead exports, and files over 600 lines (CONTRACT.md excluded). Report concrete findings with file and line, or 'none'.",
+      "joinedAt": 1797760223390,
+      "status": "idle",
+      "spawnError": "Error: agent-teams: provider \"spawn\" does not support continuable members\n    at spawnMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/members.js:873:15)\n    at file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:538:23\n    at async withTeamLock (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/state.js:45:16)\n    at async Object.dispatchMember [as dispatch] (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:524:20)\n    at async file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:359:23\n    at async serializeMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:200:20)\n    at async Object.kickMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:226:13)\n    at async Object.kickTeam (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:220:17)\n    at async approveStagedTeam (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:706:13)\n    at async execute (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:1161:30)"
+    },
+    {
+      "id": "",
+      "name": "shell-f-author",
+      "role": "Phase 1 agent F — shell/sidebar.tsx + shell/tray.tsx",
+      "provider": "deepseek-official",
+      "model": "deepseek-flash",
+      "reasoningEffort": "low",
+      "executionPrompt": "You own ONLY src/components/workspace/dashboard/shell/sidebar.tsx and shell/tray.tsx. Move Sidebar, TabBar, PHONE_IDS/PHONE_MAIN/PHONE_MORE into sidebar.tsx and Tray into tray.tsx, out of src/components/workspace/project-dashboard.tsx VERBATIM. Read the whole source file, CONTRACT.md and the leaf modules first. Do not rewrite, rename, restyle or improve anything. You may edit ONLY your own files. Never edit fy-*.ts(x), another agent's file, project-dashboard.tsx or board.tsx. If you need something missing from a shared module, stop and report it instead of adding it. Hooks stay inside the components that use them; do not change hook order or dependency arrays. Named exports only. Export only what the root needs. No circular imports (dependency direction: fy-types/fy-utils/fy-styles -> fy-ui -> views and shell -> root). Return: the full file contents, plus the list of shared symbols you imported, plus the output of npx tsc --noEmit for your files.",
+      "joinedAt": 1797760236594,
+      "status": "idle",
+      "spawnError": "Error: agent-teams: provider \"spawn\" does not support continuable members\n    at spawnMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/members.js:873:15)\n    at file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:538:23\n    at async withTeamLock (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/state.js:45:16)\n    at async Object.dispatchMember [as dispatch] (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:524:20)\n    at async file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:359:23\n    at async serializeMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:200:20)\n    at async Object.kickMember (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:226:13)\n    at async Object.kickTeam (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/scheduler.js:220:17)\n    at async approveStagedTeam (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:706:13)\n    at async execute (file:///C:/Users/tahar/.dsh/profiles/desktop/node_modules/@nanmicoder/dsh-agent-teams/lib/tools.js:1161:30)"
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t9",
+      "subject": "P0 Phase 0: leaf modules (fy-types, fy-utils, fy-styles), fy-ui, CONTRACT.md, baseline commit",
+      "description": "Captain-owned (orchestrator) blocking phase. Read the whole project-dashboard.tsx, list every top-level declaration and assign it to exactly one target module. Create src/components/workspace/dashboard/fy-types.ts, fy-utils.ts, fy-styles.ts (FY_CSS + accent/theme helpers) and fy-ui.tsx by MOVING code verbatim (add export/import only). fy-ui.tsx holds the shared atoms/variants used by more than one later module (Logo, Avatar, Stack, Highlight, Magnetic, RiseTitle, ViewHead, Card, CardTitle, Chip, Seg, StatCard, Gauge, Digit, CountUp, Meter, StatusPill, Empty, Toast, Dialog, viewV/cardV/fileV/rowV as applicable to the actual file). Write src/components/workspace/dashboard/CONTRACT.md listing for each view module its exported component name, exact props interface copied from source, and which atoms it may import. Run npx tsc --noEmit --noUnusedLocals --noUnusedParameters and fix until clean. Commit this state as the git baseline.",
+      "status": "in_progress",
+      "dependencies": [],
+      "attempt": 9,
+      "kind": "work",
+      "createdAt": 1797760244761,
+      "updatedAt": 1797760275418,
+      "reassigning": false,
+      "assignee": "captain",
+      "attemptId": "32429abc-ff00-441c-80cf-6358f44eacd2"
+    },
+    {
+      "id": "t10",
+      "subject": "P1a Agent A: create views/dashboard-view.tsx",
+      "description": "Own src/components/workspace/dashboard/views/dashboard-view.tsx. Move DashboardView, BarsCard and their private helpers out of project-dashboard.tsx VERBATIM into this file using CONTRACT.md. Agent brief (verbatim): Move your components out of project-dashboard.tsx into your files VERBATIM. Do not rewrite, rename, restyle or 'improve' anything. You may edit ONLY your own files. Never edit fy-*.ts(x), another agent's file, project-dashboard.tsx or board.tsx. If you need something missing from a shared module, stop and report it instead of adding it. Hooks stay inside the components that use them; do not change hook order or dependency arrays. Named exports only. Export only what the root needs. No circular imports (dependency direction: fy-types/fy-utils/fy-styles -> fy-ui -> views and shell -> root). Return: the full file contents, plus the list of shared symbols you imported, plus the output of npx tsc --noEmit for your files.",
+      "status": "pending",
+      "assignee": "dashboard-view-author",
+      "dependencies": [
+        "t9"
+      ],
+      "attempt": 0,
+      "kind": "work",
+      "createdAt": 1797760244761,
+      "updatedAt": 1797760247010
+    },
+    {
+      "id": "t11",
+      "subject": "P1b Agent B: create views/tasks-view.tsx",
+      "description": "Own src/components/workspace/dashboard/views/tasks-view.tsx. Move TasksView, TaskBody, TaskCard, DragState and drag-and-drop logic out of project-dashboard.tsx VERBATIM into this file using CONTRACT.md. Agent brief (verbatim): Move your components out of project-dashboard.tsx into your files VERBATIM. Do not rewrite, rename, restyle or 'improve' anything. You may edit ONLY your own files. Never edit fy-*.ts(x), another agent's file, project-dashboard.tsx or board.tsx. If you need something missing from a shared module, stop and report it instead of adding it. Hooks stay inside the components that use them; do not change hook order or dependency arrays. Named exports only. Export only what the root needs. No circular imports (dependency direction: fy-types/fy-utils/fy-styles -> fy-ui -> views and shell -> root). Return: the full file contents, plus the list of shared symbols you imported, plus the output of npx tsc --noEmit for your files.",
+      "status": "pending",
+      "assignee": "tasks-view-author",
+      "dependencies": [
+        "t9"
+      ],
+      "attempt": 0,
+      "kind": "work",
+      "createdAt": 1797760244761,
+      "updatedAt": 1797760247010
+    },
+    {
+      "id": "t12",
+      "subject": "P1c Agent C: create views/calendar-view.tsx",
+      "description": "Own src/components/workspace/dashboard/views/calendar-view.tsx. Move CalendarView and its private helpers out of project-dashboard.tsx VERBATIM into this file using CONTRACT.md. Agent brief (verbatim): Move your components out of project-dashboard.tsx into your files VERBATIM. Do not rewrite, rename, restyle or 'improve' anything. You may edit ONLY your own files. Never edit fy-*.ts(x), another agent's file, project-dashboard.tsx or board.tsx. If you need something missing from a shared module, stop and report it instead of adding it. Hooks stay inside the components that use them; do not change hook order or dependency arrays. Named exports only. Export only what the root needs. No circular imports (dependency direction: fy-types/fy-utils/fy-styles -> fy-ui -> views and shell -> root). Return: the full file contents, plus the list of shared symbols you imported, plus the output of npx tsc --noEmit for your files.",
+      "status": "pending",
+      "assignee": "calendar-view-author",
+      "dependencies": [
+        "t9"
+      ],
+      "attempt": 0,
+      "kind": "work",
+      "createdAt": 1797760244761,
+      "updatedAt": 1797760247010
+    },
+    {
+      "id": "t13",
+      "subject": "P1d Agent D: create views/projects-view.tsx and views/teams-view.tsx",
+      "description": "Own src/components/workspace/dashboard/views/projects-view.tsx and views/teams-view.tsx. Move BackLink, ProjectCard, ProjectsView, ProjectDetailView into projects-view.tsx; TeamCard, TeamsView, TeamDetailView and private helpers into teams-view.tsx, VERBATIM from project-dashboard.tsx using CONTRACT.md. Agent brief (verbatim): Move your components out of project-dashboard.tsx into your files VERBATIM. Do not rewrite, rename, restyle or 'improve' anything. You may edit ONLY your own files. Never edit fy-*.ts(x), another agent's file, project-dashboard.tsx or board.tsx. If you need something missing from a shared module, stop and report it instead of adding it. Hooks stay inside the components that use them; do not change hook order or dependency arrays. Named exports only. Export only what the root needs. No circular imports (dependency direction: fy-types/fy-utils/fy-styles -> fy-ui -> views and shell -> root). Return: the full file contents, plus the list of shared symbols you imported, plus the output of npx tsc --noEmit for your files.",
+      "status": "pending",
+      "assignee": "projects-teams-view-author",
+      "dependencies": [
+        "t9"
+      ],
+      "attempt": 0,
+      "kind": "work",
+      "createdAt": 1797760244761,
+      "updatedAt": 1797760247010
+    },
+    {
+      "id": "t14",
+      "subject": "P1e Agent E: create views/settings-view.tsx",
+      "description": "Own src/components/workspace/dashboard/views/settings-view.tsx. Move SettingsView, Switch, Radios, the accent picker (ACCENTS, SET_TABS, TZS, SWITCHES, EMAIL_RE and helpers) out of project-dashboard.tsx VERBATIM into this file using CONTRACT.md. Agent brief (verbatim): Move your components out of project-dashboard.tsx into your files VERBATIM. Do not rewrite, rename, restyle or 'improve' anything. You may edit ONLY your own files. Never edit fy-*.ts(x), another agent's file, project-dashboard.tsx or board.tsx. If you need something missing from a shared module, stop and report it instead of adding it. Hooks stay inside the components that use them; do not change hook order or dependency arrays. Named exports only. Export only what the root needs. No circular imports (dependency direction: fy-types/fy-utils/fy-styles -> fy-ui -> views and shell -> root). Return: the full file contents, plus the list of shared symbols you imported, plus the output of npx tsc --noEmit for your files.",
+      "status": "pending",
+      "assignee": "settings-view-author",
+      "dependencies": [
+        "t9"
+      ],
+      "attempt": 0,
+      "kind": "work",
+      "createdAt": 1797760244761,
+      "updatedAt": 1797760247010
+    },
+    {
+      "id": "t15",
+      "subject": "P1f Agent F: create shell/sidebar.tsx and shell/tray.tsx",
+      "description": "Own src/components/workspace/dashboard/shell/sidebar.tsx and shell/tray.tsx. Move Sidebar, TabBar, PHONE_IDS/PHONE_MAIN/PHONE_MORE into sidebar.tsx and Tray into tray.tsx, VERBATIM from project-dashboard.tsx using CONTRACT.md. Agent brief (verbatim): Move your components out of project-dashboard.tsx into your files VERBATIM. Do not rewrite, rename, restyle or 'improve' anything. You may edit ONLY your own files. Never edit fy-*.ts(x), another agent's file, project-dashboard.tsx or board.tsx. If you need something missing from a shared module, stop and report it instead of adding it. Hooks stay inside the components that use them; do not change hook order or dependency arrays. Named exports only. Export only what the root needs. No circular imports (dependency direction: fy-types/fy-utils/fy-styles -> fy-ui -> views and shell -> root). Return: the full file contents, plus the list of shared symbols you imported, plus the output of npx tsc --noEmit for your files.",
+      "status": "pending",
+      "assignee": "shell-f-author",
+      "dependencies": [
+        "t9"
+      ],
+      "attempt": 0,
+      "kind": "work",
+      "createdAt": 1797760244761,
+      "updatedAt": 1797760247010
+    },
+    {
+      "id": "t16",
+      "subject": "P2R1 Reviewer R1: behaviour parity in views/shell modules (read-only)",
+      "description": "Read-only. Do not edit code. Diff old vs new component by component (old components still in project-dashboard.tsx and/or git baseline) against src/components/workspace/dashboard/views/** and shell/**. Report concrete findings with file and line for any changed JSX, class names, props, hook order, effect deps, or aria attributes; or 'none'.",
+      "status": "pending",
+      "assignee": "reviewer-parity",
+      "dependencies": [
+        "t10",
+        "t11",
+        "t12",
+        "t13",
+        "t14",
+        "t15"
+      ],
+      "attempt": 0,
+      "kind": "work",
+      "createdAt": 1797760244761,
+      "updatedAt": 1797760247010
+    },
+    {
+      "id": "t17",
+      "subject": "P2R2 Reviewer R2: imports, structure, duplicates (read-only)",
+      "description": "Read-only. Do not edit code. Inspect src/components/workspace/dashboard/** and project-dashboard.tsx for circular imports, duplicated top-level declarations, dead exports, and files over 600 lines (CONTRACT.md excluded). Report concrete findings with file and line, or 'none'.",
+      "status": "pending",
+      "assignee": "reviewer-structure",
+      "dependencies": [
+        "t10",
+        "t11",
+        "t12",
+        "t13",
+        "t14",
+        "t15"
+      ],
+      "attempt": 0,
+      "kind": "work",
+      "createdAt": 1797760244761,
+      "updatedAt": 1797760247010
+    },
+    {
+      "id": "t18",
+      "subject": "P2R3 Reviewer R3: runtime risks (read-only, second pass by reviewer-structure)",
+      "description": "Read-only. Do not edit code. Inspect the new modules for stale closures, missing keys, effects that moved scopes, and anything that could break drag and drop, focus handling, keyboard navigation, or reduced-motion paths. Report concrete findings with file and line, or 'none'. Team member cap is 8, so this review is done by reviewer-structure after R2.",
+      "status": "pending",
+      "assignee": "reviewer-structure",
+      "dependencies": [
+        "t17"
+      ],
+      "attempt": 0,
+      "kind": "work",
+      "createdAt": 1797760244761,
+      "updatedAt": 1797760247010
+    },
+    {
+      "id": "t19",
+      "subject": "P3 Phase 3: slim project-dashboard.tsx, fix findings, tsc + vite build",
+      "description": "Captain-owned (orchestrator) final phase. Slim src/components/workspace/project-dashboard.tsx to the root component only (state, effects, memos, callbacks, layout) plus public type re-exports; target under 500 lines; import from the new modules; render <style>{FY_CSS}</style> once. Preserve public exports: default ProjectDashboard; types ProjectDashboardProps, PersonInput, TaskInput, ProjectInput, MemberInput, TeamInput, EventInput, Notice, Pri, Status, Kind, ProjectStatus, DashboardView. Do not change board.tsx. Fix every real reviewer finding. Run npx tsc --noEmit --noUnusedLocals --noUnusedParameters and npx vite build; confirm board.tsx compiles untouched.",
+      "status": "pending",
+      "dependencies": [
+        "t16",
+        "t17",
+        "t18"
+      ],
+      "attempt": 0,
+      "kind": "work",
+      "createdAt": 1797760244761,
+      "updatedAt": 1797760247010
+    }
+  ],
+  "taskSeq": 19,
+  "approvedAt": 1797760272455
+}

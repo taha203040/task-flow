@@ -4,7 +4,7 @@ import { ArrowUpRight, CheckCheck, Clock3, FolderKanban, ListTodo, ArrowRight, C
 import { Button } from "@/components/ui/button";
 import { useWorkspace } from "./provider";
 import { Avatar, NewButton, PageHeading } from "./shell";
-import { TaskViews, Status, dueLabel } from "./tasks";
+import { TaskViews, dueLabel } from "./tasks";
 import { TaskForm } from "./forms";
 import { projectProgress, type Project } from "@/lib/workspace-model";
 export function ProjectIcon({ project }: { project: Project }) { const Icon = project.icon === "Smartphone" ? Smartphone : project.icon === "Palette" ? Palette : project.icon === "Code" ? Code2 : Layout; return <span className={`inline-flex size-10 items-center justify-center rounded-lg ${project.icon === "Smartphone" ? "bg-success/10 text-success" : project.icon === "Palette" ? "bg-warning/10 text-warning" : "bg-primary/10 text-primary"}`}><Icon className="size-5" /></span>; }

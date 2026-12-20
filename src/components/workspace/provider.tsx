@@ -30,7 +30,7 @@ type Context = {
   assignmentMembers: (projectId: string) => Promise<Member[]>;
   remove: (kind: "teams" | "projects" | "tasks", id: string) => Promise<void>;
   invite: (teamId: string, email: string, role: Member["role"]) => Promise<void>;
-  respond: (id: string) => Promise<void>;
+  respond: (id: string, action?: "accepted" | "rejected") => Promise<void>;
   member: (teamId: string, memberId: string, role?: Member["role"]) => Promise<void>;
   markRead: () => void;
   updateProfile: (name: string) => Promise<void>;
@@ -313,12 +313,12 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         }));
         toast.success("Invitation sent");
       }),
-    respond: (inviteId) =>
+    respond: (inviteId, response = "accepted") =>
       action(async () => {
         if (!demo) {
-          await api.patch(`/invites/${inviteId}/respond`, { action: "accepted" });
+          await api.patch(`/invites/${inviteId}/respond`, { action: response });
           await reload();
-        } else
+        } else if (response === "accepted")
           setState((s) =>
             acceptInvitation(s, inviteId, {
               id: user.user_id,
@@ -327,7 +327,14 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
               role: "Member",
             }),
           );
-        toast.success("Invitation accepted");
+        else
+          setState((s) => ({
+            ...s,
+            invitations: s.invitations.map((i) =>
+              i.id === inviteId ? { ...i, status: "Rejected" } : i,
+            ),
+          }));
+        toast.success(response === "accepted" ? "Invitation accepted" : "Invitation declined");
       }),
     member: (teamId, memberId, role) =>
       action(async () => {
