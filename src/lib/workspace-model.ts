@@ -28,3 +28,6 @@ export function acceptInvitation(state: Workspace, invitationId: string, member:
   if (!invitation || invitation.email.toLowerCase() !== member.email.toLowerCase()) throw new Error("This invitation is not addressed to you.");
   return { ...state, invitations: state.invitations.map(i => i.id === invitationId ? { ...i, status: "Accepted" } : i), teams: state.teams.map(t => t.id === invitation.teamId ? { ...t, members: t.members.some(m => m.id === member.id) ? t.members : [...t.members, { ...member, role: invitation.role }] } : t) };
 }
+export function declineInvitation(state: Workspace, invitationId: string): Workspace {
+  return { ...state, invitations: state.invitations.map(i => i.id === invitationId ? { ...i, status: "Rejected" } : i) };
+}

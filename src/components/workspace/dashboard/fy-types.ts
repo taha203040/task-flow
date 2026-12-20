@@ -1,6 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 
-export type View = "dashboard" | "tasks" | "calendar" | "projects" | "teams" | "settings";
+export type View = "dashboard" | "inbox" | "tasks" | "calendar" | "projects" | "teams" | "settings";
 export type Theme = "light" | "dark";
 export type Status = "todo" | "progress" | "review" | "done";
 export type Pri = "high" | "med" | "low";
@@ -64,7 +64,7 @@ export interface MemberInput {
 export interface TeamInput {
   id: string;
   name: string;
-  members: { id: string; name: string; role: string }[];
+  members: { id: string; name: string; role: string; canRemove?: boolean }[];
   /** Role of the signed-in user in this team. */
   myRole: string;
 }
@@ -94,6 +94,19 @@ export interface Notice {
   ago: string;
   unread: boolean;
   view: View;
+  /** Full ISO timestamp for the Inbox list. */
+  date?: string;
+  /** Project the activity belongs to, when it has one. */
+  projectName?: string;
+}
+
+export interface InvitationInput {
+  id: string;
+  teamId?: string;
+  teamName: string;
+  email?: string;
+  invitedBy?: string;
+  role: string;
 }
 
 export type ProjectStatus = "ended" | "running" | "pending";
@@ -131,6 +144,8 @@ export interface ProjectDashboardProps {
   teams?: TeamInput[];
   events?: EventInput[];
   notices?: Notice[];
+  invitations?: InvitationInput[];
+  activityError?: string;
   /** Labels offered in the new-task dialog. */
   tags?: string[];
   /** Pass the creators to persist; without them new items only live in this component. */
@@ -141,7 +156,12 @@ export interface ProjectDashboardProps {
   onMemberInvite?: (email: string, teamId?: string) => void;
   onTeamCreate?: (name: string) => void;
   onNoticesRead?: (ids: string[]) => void;
+  onInboxReload?: () => void;
+  onInvitationRespond?: (id: string, decision: "accept" | "decline") => void | Promise<void>;
+  onMemberRemove?: (teamId: string, memberId: string) => void | Promise<void>;
   onLogTime?: (seconds: number) => void;
+  /** View shown on first render; later changes to this prop still apply. */
+  initialView?: View;
   /** Adds a way back to the rest of the app in the sidebar and top bar. */
   backLabel?: string;
   onBack?: () => void;

@@ -163,12 +163,36 @@ Props:
   onRead: () => void;
   onOpen: (n: Notice) => void;
   onClose: () => void;
+  invitations: InvitationInput[];
+  onInvitationRespond: (id: string, decision: "accept" | "decline") => void | Promise<void>;
+  onViewAll?: () => void;
   bellRef: RefObject<HTMLButtonElement | null>;
 }
 ```
 
 Allowed fy-ui imports: `Avatar`.
 
+## views/inbox-view.tsx
+
+Exported component: `InboxView`
+
+Props:
+
+```ts
+{
+  q: string;
+  notices: Notice[];
+  invitations: InvitationInput[];
+  activityError: string;
+  onReload: () => void;
+  onMarkRead: () => void;
+  onOpenNotice: (n: Notice) => void;
+  onInvitationRespond: (id: string, decision: "accept" | "decline") => void | Promise<void>;
+}
+```
+
+Allowed fy-ui imports: `Card`, `CardTitle`, `Magnetic`, `ViewHead`.
+
 ## project-dashboard.tsx (root, Phase 3)
 
-Default export `ProjectDashboard` plus type re-exports for `board.tsx`: `ProjectDashboardProps`, `PersonInput`, `TaskInput`, `ProjectInput`, `TeamInput`, `MemberInput`, `EventInput`, `Notice`, `Pri`, `Status`, `Kind`, `ProjectStatus`, `DashboardView`. Renders `<style>{FY_CSS}</style>` exactly once.
+Default export `ProjectDashboard` plus type re-exports for `board.tsx`: `ProjectDashboardProps`, `PersonInput`, `TaskInput`, `ProjectInput`, `TeamInput`, `MemberInput`, `EventInput`, `InvitationInput`, `Notice`, `Pri`, `Status`, `Kind`, `ProjectStatus`, `DashboardView`. Renders `<style>{FY_CSS}</style>` exactly once.

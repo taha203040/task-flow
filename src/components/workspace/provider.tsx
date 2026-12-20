@@ -1,8 +1,10 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
 import {
   acceptInvitation,
+  declineInvitation,
   validateAssignment,
+  type Invitation,
   type Workspace,
   type Team,
   type Project,
@@ -24,13 +26,15 @@ type Context = {
   error: string;
   activityError: string;
   reload: () => Promise<void>;
+  refreshInbox: () => Promise<void>;
+  refreshInvitations: () => Promise<void>;
   saveTeam: (team: Team) => Promise<void>;
   saveProject: (project: Project) => Promise<void>;
   saveTask: (task: Task) => Promise<void>;
   assignmentMembers: (projectId: string) => Promise<Member[]>;
   remove: (kind: "teams" | "projects" | "tasks", id: string) => Promise<void>;
   invite: (teamId: string, email: string, role: Member["role"]) => Promise<void>;
-  respond: (id: string, action?: "accepted" | "rejected") => Promise<void>;
+  respond: (id: string, decision?: "accept" | "decline") => Promise<void>;
   member: (teamId: string, memberId: string, role?: Member["role"]) => Promise<void>;
   markRead: () => void;
   updateProfile: (name: string) => Promise<void>;
@@ -39,6 +43,57 @@ const WorkspaceContext = createContext<Context | null>(null);
 const id = () => crypto.randomUUID();
 const rows = (data: any, key: string): any[] =>
   Array.isArray(data) ? data : Array.isArray(data?.[key]) ? data[key] : [];
+type RawInvitation = { id?: unknown; invite_id?: unknown; team_id?: unknown; invited_user_email?: string; role?: string; status?: string };
+const mapInvitation = (inv: RawInvitation, fallbackEmail: string): Invitation => ({
+  id: String(inv.id ?? inv.invite_id),
+  teamId: String(inv.team_id),
+  email: inv.invited_user_email ?? fallbackEmail,
+  role: (inv.role?.toLowerCase() === "admin"
+    ? "Admin"
+    : inv.role?.toLowerCase() === "owner"
+      ? "Owner"
+      : "Member") as Member["role"],
+  status: (inv.status === "pending" || !inv.status
+    ? "Pending"
+    : inv.status === "accepted"
+      ? "Accepted"
+      : "Rejected") as "Pending" | "Accepted" | "Rejected",
+});
+const fetchInvitations = async (fallbackEmail: string): Promise<Invitation[]> => {
+  const response = await api.get("/invites/user/");
+  return rows(response.data, "invites").map((inv: RawInvitation) => mapInvitation(inv, fallbackEmail));
+};
+const mergeInvitations = (prev: Invitation[], fetched: Invitation[], pending: Set<string>): Invitation[] => {
+  const prevById = new Map(prev.map((i) => [i.id, i]));
+  const merged: Invitation[] = [];
+  const seen = new Set<string>();
+  for (const inv of fetched) {
+    const current = prevById.get(inv.id);
+    if (pending.has(inv.id) && current) {
+      merged.push(current);
+    } else if (current && current.status === inv.status && current.role === inv.role && current.email === inv.email && current.teamId === inv.teamId) {
+      merged.push(current);
+    } else {
+      merged.push(inv);
+    }
+    seen.add(inv.id);
+  }
+  for (const inv of prev) {
+    if (pending.has(inv.id) && !seen.has(inv.id)) {
+      merged.push(inv);
+      seen.add(inv.id);
+    }
+  }
+  return merged;
+};
+const invitationsEqual = (a: Invitation[], b: Invitation[]): boolean => {
+  if (a.length !== b.length) return false;
+  const prevById = new Map(a.map((i) => [i.id, i]));
+  return b.every((inv) => {
+    const current = prevById.get(inv.id);
+    return current !== undefined && current.status === inv.status && current.role === inv.role && current.email === inv.email && current.teamId === inv.teamId;
+  });
+};
 export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const [state, setState] = useState<Workspace>(empty);
@@ -54,12 +109,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     setActivityError("");
 
     try {
-      const [u, ts, ps, tasks, invs, activity] = await Promise.all([
+      const [u, ts, ps, tasks, activity] = await Promise.all([
         api.get("/users/info"),
         api.get("/teams"),
         api.get("/projects"),
         api.get("/tasks/"),
-        api.get("/invites/user/").catch(() => ({ data: [] })),
         api.get("/activity")
           .then((response) => normalizeActivity(response.data))
           .catch(() => {
@@ -69,6 +123,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       ]);
 
       setUser(u.data);
+      const invitations = await fetchInvitations(u.data.email).catch(() => [] as Invitation[]);
 
       const teams = await Promise.all(
         rows(ts.data, "teams").map(async (t) => ({
@@ -90,22 +145,6 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           ),
         })),
       );
-
-      const invitations = rows(invs.data, "invites").map((inv: any) => ({
-        id: String(inv.id ?? inv.invite_id),
-        teamId: String(inv.team_id),
-        email: inv.invited_user_email ?? u.data.email,
-        role: (inv.role?.toLowerCase() === "admin"
-          ? "Admin"
-          : inv.role?.toLowerCase() === "owner"
-            ? "Owner"
-            : "Member") as Member["role"],
-        status: (inv.status === "pending" || !inv.status
-          ? "Pending"
-          : inv.status === "accepted"
-            ? "Accepted"
-            : "Rejected") as "Pending" | "Accepted" | "Rejected",
-      }));
 
       setState({
         ...empty,
@@ -134,6 +173,113 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const mountedRef = useRef(true);
+  const pendingInvitesRef = useRef<Set<string>>(new Set());
+  const failuresRef = useRef(0);
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+    };
+  }, []);
+
+  const refreshInbox = async () => {
+    try {
+      const [invitations, activity] = await Promise.all([
+        fetchInvitations(user.email).catch(() => null),
+        api.get("/activity").then((response) => normalizeActivity(response.data)),
+      ]);
+      if (!mountedRef.current) return;
+      setActivityError("");
+      setState((s) => ({
+        ...s,
+        activity,
+        invitations: invitations ? mergeInvitations(s.invitations, invitations, pendingInvitesRef.current) : s.invitations,
+      }));
+    } catch {
+      if (!mountedRef.current) return;
+      setActivityError("Could not load recent activity. Please try again.");
+    }
+  };
+
+  const refreshInvitations = async (): Promise<void> => {
+    if (demo || !user.user_id) return;
+    try {
+      const fetched = await fetchInvitations(user.email);
+      if (!mountedRef.current) return;
+      failuresRef.current = 0;
+      setState((s) => {
+        const merged = mergeInvitations(s.invitations, fetched, pendingInvitesRef.current);
+        return invitationsEqual(s.invitations, merged) ? s : { ...s, invitations: merged };
+      });
+    } catch {
+      if (!mountedRef.current) return;
+      failuresRef.current += 1;
+      if (failuresRef.current === 3) {
+        toast.error("Could not refresh invitations. We'll keep trying.");
+      }
+    }
+  };
+  const refreshInvitationsRef = useRef(refreshInvitations);
+  refreshInvitationsRef.current = refreshInvitations;
+
+  const signedIn = Boolean(user.user_id);
+  useEffect(() => {
+    if (!signedIn || demo) return;
+    let disposed = false;
+    let timer: number | null = null;
+    let inFlight = false;
+    const nextDelay = () => (failuresRef.current > 0 ? 60000 : 30000);
+    const schedule = (delay: number) => {
+      if (disposed) return;
+      if (timer !== null) window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        timer = null;
+        void run();
+      }, delay);
+    };
+    const run = async () => {
+      if (disposed) return;
+      if (typeof document !== "undefined" && document.hidden) {
+        schedule(nextDelay());
+        return;
+      }
+      if (inFlight) {
+        schedule(nextDelay());
+        return;
+      }
+      inFlight = true;
+      try {
+        await refreshInvitationsRef.current();
+      } finally {
+        inFlight = false;
+      }
+      if (disposed) return;
+      schedule(nextDelay());
+    };
+    const immediate = () => {
+      if (disposed || inFlight) return;
+      if (typeof document !== "undefined" && document.hidden) return;
+      if (timer !== null) {
+        window.clearTimeout(timer);
+        timer = null;
+      }
+      void run();
+    };
+    const onVisible = () => {
+      if (!document.hidden) immediate();
+    };
+    schedule(30000);
+    window.addEventListener("focus", immediate);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      disposed = true;
+      if (timer !== null) window.clearTimeout(timer);
+      window.removeEventListener("focus", immediate);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [signedIn, demo]);
+
   useEffect(() => {
     void reload();
   }, []);
@@ -160,6 +306,8 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
     error,
     activityError,
     reload,
+    refreshInbox,
+    refreshInvitations,
     saveTeam: (team) =>
       action(async () => {
         const exists = state.teams.some((t) => t.id === team.id);
@@ -312,29 +460,31 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           invitations: [...s.invitations, { id: id(), teamId, email, role, status: "Pending" }],
         }));
         toast.success("Invitation sent");
+        void refreshInvitationsRef.current();
       }),
-    respond: (inviteId, response = "accepted") =>
+    respond: (inviteId, decision = "accept") =>
       action(async () => {
-        if (!demo) {
-          await api.patch(`/invites/${inviteId}/respond`, { action: response });
-          await reload();
-        } else if (response === "accepted")
-          setState((s) =>
-            acceptInvitation(s, inviteId, {
-              id: user.user_id,
-              name: user.username,
-              email: user.email,
-              role: "Member",
-            }),
-          );
-        else
-          setState((s) => ({
-            ...s,
-            invitations: s.invitations.map((i) =>
-              i.id === inviteId ? { ...i, status: "Rejected" } : i,
-            ),
-          }));
-        toast.success(response === "accepted" ? "Invitation accepted" : "Invitation declined");
+        pendingInvitesRef.current.add(inviteId);
+        try {
+          if (!demo) {
+            await api.patch(`/invites/${inviteId}/respond`, { action: decision === "decline" ? "declined" : "accepted" });
+            await reload();
+          } else if (decision === "decline")
+            setState((s) => declineInvitation(s, inviteId));
+          else
+            setState((s) =>
+              acceptInvitation(s, inviteId, {
+                id: user.user_id,
+                name: user.username,
+                email: user.email,
+                role: "Member",
+              }),
+            );
+          toast.success(decision === "decline" ? "Invitation declined" : "Invitation accepted");
+        } finally {
+          pendingInvitesRef.current.delete(inviteId);
+          void refreshInvitationsRef.current();
+        }
       }),
     member: (teamId, memberId, role) =>
       action(async () => {

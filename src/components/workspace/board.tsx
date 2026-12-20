@@ -2,7 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import ProjectDashboard, {
+  type DashboardView,
   type EventInput,
+  type InvitationInput,
   type MemberInput,
   type Notice,
   type PersonInput,
@@ -49,8 +51,8 @@ function usePageDark() {
 }
 
 /** Feeds the workspace's real teams, projects, tasks and activity into the dashboard. */
-export function WorkspaceBoard() {
-  const { state, user, demo, saveTask, saveProject, saveTeam, invite, markRead } = useWorkspace();
+export function WorkspaceBoard({ initialView }: { initialView?: DashboardView }) {
+  const { state, user, demo, saveTask, saveProject, saveTeam, invite, respond, member, markRead, refreshInbox, activityError } = useWorkspace();
   const navigate = useNavigate();
   const dark = usePageDark();
 
@@ -90,7 +92,21 @@ export function WorkspaceBoard() {
   );
 
   const teams = useMemo<TeamInput[]>(
-    () => state.teams.map((t) => ({ id: t.id, name: t.name, members: t.members.map((m) => ({ id: m.id, name: m.name, role: m.role })), myRole: t.members.find((m) => m.id === user.user_id)?.role ?? "Member" })),
+    () =>
+      state.teams.map((t) => {
+        const myRole = t.members.find((m) => m.id === user.user_id)?.role ?? "Member";
+        return {
+          id: t.id,
+          name: t.name,
+          myRole,
+          members: t.members.map((m) => ({
+            id: m.id,
+            name: m.name,
+            role: m.role,
+            canRemove: m.id !== user.user_id && m.role !== "Owner" && (myRole === "Owner" || (myRole === "Admin" && m.role === "Member")),
+          })),
+        };
+      }),
     [state.teams, user.user_id],
   );
 
@@ -109,7 +125,34 @@ export function WorkspaceBoard() {
     return rows.slice(0, 8);
   }, [state.teams, state.tasks]);
 
-  const notices = useMemo<Notice[]>(() => state.activity.slice(0, 20).map((a) => ({ id: a.id, who: "", text: a.text, ago: age(a.date), unread: !a.read, view: "tasks" })), [state.activity]);
+  const notices = useMemo<Notice[]>(
+    () =>
+      state.activity.map((a) => ({
+        id: a.id,
+        who: "",
+        text: a.text,
+        ago: age(a.date),
+        unread: !a.read,
+        view: "inbox",
+        date: a.date,
+        projectName: a.projectId ? state.projects.find((p) => p.id === a.projectId)?.name : undefined,
+      })),
+    [state.activity, state.projects],
+  );
+
+  const invitations = useMemo<InvitationInput[]>(
+    () =>
+      state.invitations
+        .filter((i) => i.status === "Pending")
+        .map((i) => ({
+          id: i.id,
+          teamId: i.teamId,
+          teamName: state.teams.find((t) => t.id === i.teamId)?.name ?? "Team invitation",
+          email: i.email,
+          role: i.role,
+        })),
+    [state.invitations, state.teams],
+  );
 
   const events = useMemo<EventInput[]>(() => [], []);
 
@@ -130,7 +173,13 @@ export function WorkspaceBoard() {
       teams={teams}
       events={events}
       notices={notices}
-      backLabel="Teams and projects"
+      invitations={invitations}
+      activityError={activityError}
+      initialView={initialView}
+      onInboxReload={() => void refreshInbox()}
+      onInvitationRespond={(id, decision) => respond(id, decision)}
+      onMemberRemove={(teamId, memberId) => member(teamId, memberId)}
+      backLabel=""
       onBack={() => void navigate({ to: "/teams" })}
       onTaskMove={(id, status) => {
         const task = state.tasks.find((t) => t.id === id);
@@ -184,19 +233,19 @@ export function WorkspaceBoard() {
   );
 }
 
-function Body() {
+function Body({ initialView }: { initialView?: DashboardView }) {
   const { loading, error, reload } = useWorkspace();
   if (loading) return <div className="flex min-h-screen items-center justify-center text-muted-foreground"><Spinner /></div>;
   if (error) return <div className="mx-auto mt-24 max-w-md rounded-xl border bg-card p-6 text-center"><p className="text-sm text-muted-foreground">{error}</p><Button className="mt-4" onClick={() => void reload()}>Try again</Button></div>;
-  return <WorkspaceBoard />;
+  return <WorkspaceBoard initialView={initialView} />;
 }
 
 /** Full-screen board: it brings its own sidebar, so it skips the workspace shell. */
-export function BoardPage(_props: { initialView?: string; projectId?: string; teamId?: string } = {}) {
+export function BoardPage({ initialView }: { initialView?: DashboardView; projectId?: string; teamId?: string } = {}) {
   return (
     <ProtectedRoute>
       <WorkspaceProvider>
-        <Body />
+        <Body initialView={initialView} />
       </WorkspaceProvider>
     </ProtectedRoute>
   );

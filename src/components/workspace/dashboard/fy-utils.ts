@@ -1,4 +1,4 @@
-import { CalendarDays, FolderKanban, LayoutDashboard, Settings, SquareCheckBig, Users } from "lucide-react";
+import { CalendarDays, FolderKanban, Inbox, LayoutDashboard, Settings, SquareCheckBig, Users } from "lucide-react";
 import type { Bar, CalEvent, EventInput, Kind, NavItem, Pico, Pri, Project, ProjectInput, Status, Task, TaskInput } from "./fy-types";
 
 export const STATUSES: { id: Status; label: string; dot: string }[] = [
@@ -21,6 +21,7 @@ export const NAV_GROUPS: { id: string; label: string; items: NavItem[] }[] = [
     label: "Menu",
     items: [
       { id: "dashboard", label: "Dashboard", icon: LayoutDashboard },
+      { id: "inbox", label: "Inbox", icon: Inbox },
       { id: "tasks", label: "Tasks", icon: SquareCheckBig },
       { id: "calendar", label: "Calendar", icon: CalendarDays },
       { id: "projects", label: "Projects", icon: FolderKanban },
