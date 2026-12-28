@@ -18,6 +18,7 @@ import { normalizeActivity } from "@/lib/activity-adapter";
 
 const empty: Workspace = { teams: [], projects: [], tasks: [], activity: [], invitations: [] };
 type User = { user_id: string; username: string; email: string };
+export type UiProjectStatus = "pending" | "running" | "ended";
 type Context = {
   state: Workspace;
   user: User;
@@ -25,11 +26,15 @@ type Context = {
   loading: boolean;
   error: string;
   activityError: string;
-  reload: () => Promise<void>;
+  reload: (options?: { silent?: boolean }) => Promise<void>;
   refreshInbox: () => Promise<void>;
   refreshInvitations: () => Promise<void>;
   saveTeam: (team: Team) => Promise<void>;
   saveProject: (project: Project) => Promise<void>;
+  changeProjectStatus: (id: string, status: UiProjectStatus) => Promise<void>;
+  removeProject: (id: string) => Promise<void>;
+  editTeam: (id: string, input: { name: string; description: string }) => Promise<void>;
+  removeTeam: (id: string) => Promise<void>;
   saveTask: (task: Task) => Promise<void>;
   assignmentMembers: (projectId: string) => Promise<Member[]>;
   remove: (kind: "teams" | "projects" | "tasks", id: string) => Promise<void>;
@@ -43,6 +48,19 @@ const WorkspaceContext = createContext<Context | null>(null);
 const id = () => crypto.randomUUID();
 const rows = (data: any, key: string): any[] =>
   Array.isArray(data) ? data : Array.isArray(data?.[key]) ? data[key] : [];
+const projectPayload = (project: Project) => ({
+  name: project.name,
+  description: project.description,
+  team_id: project.teamId,
+  status: project.status,
+  start_date: project.startDate || null,
+  due_date: project.dueDate || null,
+  member_ids: project.memberIds,
+});
+const statusToApi = (status: UiProjectStatus): Project["status"] =>
+  status === "pending" ? "Planning" : status === "running" ? "Active" : "Completed";
+const statusFromApi = (status: Project["status"]): UiProjectStatus =>
+  status === "Active" ? "running" : status === "Completed" || status === "Archived" ? "ended" : "pending";
 type RawInvitation = { id?: unknown; invite_id?: unknown; team_id?: unknown; invited_user_email?: string; role?: string; status?: string };
 const mapInvitation = (inv: RawInvitation, fallbackEmail: string): Invitation => ({
   id: String(inv.id ?? inv.invite_id),
@@ -102,10 +120,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [activityError, setActivityError] = useState("");
-  const reload = async () => {
+  const reload = async (options?: { silent?: boolean }) => {
+    const silent = Boolean(options?.silent);
     setDemo(false);
-    setLoading(true);
-    setError("");
+    if (!silent) {
+      setLoading(true);
+      setError("");
+    }
     setActivityError("");
 
     try {
@@ -165,11 +186,13 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         invitations,
       });
     } catch {
-      setError(
-        "Could not load your workspace. Check that the API is running and /projects is available.",
-      );
+      if (!silent) {
+        setError(
+          "Could not load your workspace. Check that the API is running and /projects is available.",
+        );
+      }
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   };
 
@@ -315,7 +338,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           await (exists
             ? api.put(`/teams/${team.id}`, { name: team.name, description: team.description })
             : api.post("/teams", { name: team.name, description: team.description }));
-          await reload();
+          await reload({ silent: true });
         } else
           setState((s) =>
             event(
@@ -337,19 +360,11 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           throw new Error("Project members must belong to the selected team.");
         const exists = state.projects.some((p) => p.id === project.id);
         if (!demo) {
-          const payload = {
-            name: project.name,
-            description: project.description,
-            team_id: project.teamId,
-            status: project.status,
-            start_date: project.startDate || null,
-            due_date: project.dueDate || null,
-            member_ids: project.memberIds,
-          };
+          const payload = projectPayload(project);
           await (exists
             ? api.put(`/projects/${project.id}`, payload)
             : api.post("/projects", payload));
-          await reload();
+          await reload({ silent: true });
         } else
           setState((s) =>
             event(
@@ -416,7 +431,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
       action(async () => {
         if (!demo) {
           await api.delete(`/${kind}/${itemId}`);
-          await reload();
+          await reload({ silent: true });
         } else
           setState((s) => ({
             ...s,
@@ -432,6 +447,92 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
                     ),
           }));
         toast.success("Deleted");
+      }),
+    changeProjectStatus: (projectId, status) =>
+      action(async () => {
+        const project = state.projects.find((p) => p.id === projectId);
+        if (!project) throw new Error("Project not found.");
+        const next = statusToApi(status);
+        /* Keep "On Hold" and "Archived" intact unless the user truly picks another status. */
+        if (statusFromApi(project.status) === status) return;
+        if (demo) {
+          setState((s) =>
+            event(
+              { ...s, projects: s.projects.map((p) => (p.id === projectId ? { ...p, status: next } : p)) },
+              `${user.username} updated ${project.name} · ${next}`,
+              projectId,
+            ),
+          );
+        } else {
+          await api.put(`/projects/${projectId}`, projectPayload({ ...project, status: next }));
+          await reload({ silent: true });
+        }
+        toast.success("Project updated");
+      }),
+    removeProject: (projectId) =>
+      action(async () => {
+        const project = state.projects.find((p) => p.id === projectId);
+        if (!project) throw new Error("Project not found.");
+        if (demo) {
+          setState((s) => ({
+            ...s,
+            projects: s.projects.filter((p) => p.id !== projectId),
+            tasks: s.tasks.filter((t) => t.projectId !== projectId),
+          }));
+        } else {
+          await api.delete(`/projects/${projectId}`);
+          await reload({ silent: true });
+        }
+        toast.success("Project deleted");
+      }),
+      // editTeam: (teamId, input) =>
+      //   action(async () => {
+      //     const team = state.teams.find((t) => t.id === teamId);
+      //     if (!team) throw new Error("Team not found.");
+      //     if (!user.user_id) throw new Error("You must be signed in to edit a team.");
+      //     const me = team.members.find((m) => m.id === user.user_id);
+      //     if (me?.role !== "Owner") throw new Error("Only the team owner can do this.");
+      //     if (demo) {
+      //       setState((s) => ({
+      //         ...s,
+      //         teams: s.teams.map((t) =>
+      //           t.id === teamId ? { ...t, name: input.name, description: input.description } : t,
+      //         ),
+      //       }));
+      //     } else {
+      //       await api.put(`/teams/${teamId}`, {
+      //         teamId,
+      //         userId: user.user_id,
+      //         name: input.name,
+      //         description: input.description,
+      //       });
+      //       await reload({ silent: true });
+      //     }
+      //     toast.success("Team updated");
+      //   }),
+    removeTeam: (teamId) =>
+      action(async () => {
+        const team = state.teams.find((t) => t.id === teamId);
+        if (!team) throw new Error("Team not found.");
+        const me = team.members.find((m) => m.id === user.user_id);
+        if (me?.role !== "Owner") throw new Error("Only the team owner can do this.");
+        if (demo) {
+          setState((s) => {
+            const projectIds = new Set(
+              s.projects.filter((p) => p.teamId === teamId).map((p) => p.id),
+            );
+            return {
+              ...s,
+              teams: s.teams.filter((t) => t.id !== teamId),
+              projects: s.projects.filter((p) => p.teamId !== teamId),
+              tasks: s.tasks.filter((t) => !projectIds.has(t.projectId)),
+            };
+          });
+        } else {
+          await api.delete(`/teams/${teamId}`);
+          await reload({ silent: true });
+        }
+        toast.success("Team deleted");
       }),
     invite: (teamId, email, role) =>
       action(async () => {
@@ -468,7 +569,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
         try {
           if (!demo) {
             await api.patch(`/invites/${inviteId}/respond`, { action: decision === "decline" ? "declined" : "accepted" });
-            await reload();
+            await reload({ silent: true });
           } else if (decision === "decline")
             setState((s) => declineInvitation(s, inviteId));
           else
@@ -497,7 +598,7 @@ export function WorkspaceProvider({ children }: { children: ReactNode }) {
           await (role
             ? api.put(`/members/${teamId}/${memberId}`, { role: role.toLowerCase() })
             : api.delete(`/members/${teamId}/${memberId}`));
-          await reload();
+          await reload({ silent: true });
         } else
           setState((s) => ({
             ...s,
@@ -544,4 +645,7 @@ export function useWorkspace() {
   const context = useContext(WorkspaceContext);
   if (!context) throw new Error("WorkspaceProvider is required");
   return context;
+}
+export function useOptionalWorkspace() {
+  return useContext(WorkspaceContext);
 }

@@ -80,7 +80,7 @@ export function Sidebar({ view, onGo, workspaceName, openCount, unreadCount, spr
           </nav>
         ))}
       </div>
-      <div className="fy-swirl mx-[18px] mt-auto rounded-[20px] px-4 pb-4 pt-[18px]">
+      {/*<div className="fy-swirl mx-[18px] mt-auto rounded-[20px] px-4 pb-4 pt-[18px]">
         <span className="grid h-[26px] w-[26px] place-items-center rounded-full bg-[#eef6f1] text-[#071a10]">
           <Flag className="h-[14px] w-[14px]" strokeWidth={2} />
         </span>
@@ -94,7 +94,7 @@ export function Sidebar({ view, onGo, workspaceName, openCount, unreadCount, spr
         <button type="button" onClick={() => onGo("tasks")} className="mt-5 block w-full rounded-full bg-[var(--fy-800)] p-2.5 text-center text-[13.5px] font-semibold text-inherit transition-colors hover:bg-[var(--fy-700)] focus-visible:outline-none focus-visible:shadow-[0_0_0_2px_#eef6f1]">
           Open board
         </button>
-      </div>
+      </div>*/}
     </motion.aside>
   );
 }
